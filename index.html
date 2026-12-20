@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071b31"><meta name="description" content="طقم أسنان متحرك تجميلي Feimuko Comfort Dentures Kit. اكتشف التفاصيل وطريقة الاستخدام والعروض المتاحة في الكويت.">
+<meta name="theme-color" content="#071b31">
+<script type="text/javascript">
+(function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s="script";var r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u)})(window,document,"https://sc-static.net/scevent.min.js");
+snaptr("init","233915bf-25f6-4119-9362-701fe3212185");
+snaptr("track","PAGE_VIEW");
+</script><meta name="description" content="طقم أسنان متحرك تجميلي Feimuko Comfort Dentures Kit. اكتشف التفاصيل وطريقة الاستخدام والعروض المتاحة في الكويت.">
 <title>Feimuko | ابتسامة بإطلالة مختلفة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -90,6 +95,7 @@ const offers=[...document.querySelectorAll('.offer')], price=document.getElement
 offers.forEach(card=>card.addEventListener('click',()=>{offers.forEach(x=>x.classList.remove('selected'));card.classList.add('selected');card.querySelector('input').checked=true;price.textContent=card.dataset.price}));
 document.querySelectorAll('a[href="#offers"]').forEach(a=>a.addEventListener('click',()=>{document.getElementById('sticky').style.display='none'}));
 const form=document.getElementById('orderForm'),status=document.getElementById('formStatus');
+form.addEventListener('focusin',()=>{if(!window.__snapCheckoutTracked){window.__snapCheckoutTracked=true;if(window.snaptr) snaptr('track','START_CHECKOUT');}},{once:true});
 form.addEventListener('submit',e=>{e.preventDefault();status.className='status error';status.textContent='نموذج الطلب جاهز، لكن يلزم ربطه برابط استقبال الطلبات قبل تفعيل الإرسال.';});
 const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)document.getElementById('sticky').style.display='none';else document.getElementById('sticky').style.display='flex'})},{threshold:.08});
 observer.observe(document.getElementById('checkout'));
