@@ -95,8 +95,55 @@ const offers=[...document.querySelectorAll('.offer')], price=document.getElement
 offers.forEach(card=>card.addEventListener('click',()=>{offers.forEach(x=>x.classList.remove('selected'));card.classList.add('selected');card.querySelector('input').checked=true;price.textContent=card.dataset.price}));
 document.querySelectorAll('a[href="#offers"]').forEach(a=>a.addEventListener('click',()=>{document.getElementById('sticky').style.display='none'}));
 const form=document.getElementById('orderForm'),status=document.getElementById('formStatus');
+const submitButton=form.querySelector('button[type="submit"]');
+const ORDER_API='https://script.google.com/macros/s/AKfycbxxBGHE4mZ5iDdplvvaFxVhrHoOMETyRoafgk8iG-DGx9vhY27JgFhc3VHFBO22hu4x0w/exec';
+const PRODUCT_SKU='FEIMUKO-DENTURES';
 form.addEventListener('focusin',()=>{if(!window.__snapCheckoutTracked){window.__snapCheckoutTracked=true;if(window.snaptr) snaptr('track','START_CHECKOUT');}},{once:true});
-form.addEventListener('submit',e=>{e.preventDefault();status.className='status error';status.textContent='نموذج الطلب جاهز، لكن يلزم ربطه برابط استقبال الطلبات قبل تفعيل الإرسال.';});
+function showStatus(message,isError=false){status.className='status'+(isError?' error':'');status.textContent=message;}
+function normalizeDigits(value){return value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}
+function validKuwaitPhone(value){let p=normalizeDigits(value).replace(/[\\s()-]/g,'');if(p.startsWith('+965'))p=p.slice(4);else if(p.startsWith('965')&&p.length===11)p=p.slice(3);return /^\\d{8}$/.test(p);}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(submitButton.disabled)return;
+ const name=document.getElementById('customerName').value.trim();
+ const phoneRaw=document.getElementById('customerPhone').value.trim();
+ if(name.length<2){showStatus('يرجى إدخال الاسم بشكل صحيح.',true);return;}
+ if(!validKuwaitPhone(phoneRaw)){showStatus('رقم الهاتف الكويتي غير صحيح. أدخل 8 أرقام أو أضف مفتاح الكويت 965.',true);return;}
+ const selected=document.querySelector('.offer input[name="bundle"]:checked');
+ if(!selected){showStatus('يرجى اختيار الباقة أولاً.',true);return;}
+ const quantity=Number(selected.value);
+ const price=Number(document.querySelector('.offer input[name="bundle"]:checked').closest('.offer').dataset.price);
+ const phone=normalizeDigits(phoneRaw).replace(/[\\s()-]/g,'');
+ const transactionId='FEIMUKO-'+Date.now()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const params=new URLSearchParams(location.search);
+ const payload={
+  productSku:PRODUCT_SKU,sku:PRODUCT_SKU,offerCode:String(quantity),
+  transactionId:transactionId,transaction_id:transactionId,
+  name:name,phone:phone,address:'',
+  country:'KW',currency:'KWD',Product:'Feimuko Comfort Dentures Kit',
+  quantity:quantity,price:price,
+  pageUrl:location.href,url:location.href,
+  source:'GitHub Pages',notes:'Feimuko order · '+quantity+' item(s)',
+  utm_source:params.get('utm_source')||'',utm_medium:params.get('utm_medium')||'',
+  utm_campaign:params.get('utm_campaign')||'',utm_term:params.get('utm_term')||'',
+  utm_content:params.get('utm_content')||'',
+  snap_click_id:params.get(' ScCid')||params.get('ScCid')||''
+ };
+ submitButton.disabled=true;submitButton.textContent='جارٍ إرسال طلبك...';showStatus('جارٍ إرسال الطلب، يرجى الانتظار.');
+ try{
+  const response=await fetch(ORDER_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const raw=await response.text();let result;
+  try{result=JSON.parse(raw)}catch(_){throw new Error('تعذر قراءة تأكيد الخادم. لم نتمكن من تأكيد حفظ الطلب.');}
+  const duplicate=result.duplicate===true;
+  const saved=result.success===true||result.ok===true||result.status==='success'||result.status==='ok';
+  if(!response.ok||(!saved&&!duplicate)){throw new Error(result.message||result.error||'لم يؤكد النظام حفظ الطلب. يرجى المحاولة لاحقاً.');}
+  showStatus(duplicate?'هذا الطلب مسجل مسبقاً. سنتواصل معك لتأكيده.':'تم استلام طلبك بنجاح! سنتواصل معك لتأكيد التفاصيل.');
+  if(saved&&!duplicate&&window.snaptr){snaptr('track','PURCHASE',{price:price,currency:'KWD',transaction_id:transactionId});}
+  form.reset();offers.forEach((card,i)=>{card.classList.toggle('selected',i===0);card.querySelector('input').checked=i===0});priceTextReset();
+ }catch(err){showStatus(err.message||'حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مجدداً.',true);}
+ finally{submitButton.disabled=false;submitButton.textContent='تأكيد الطلب الآن';}
+});
+function priceTextReset(){price.textContent='17';}
 const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)document.getElementById('sticky').style.display='none';else document.getElementById('sticky').style.display='flex'})},{threshold:.08});
 observer.observe(document.getElementById('checkout'));
 </script>
