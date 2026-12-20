@@ -101,7 +101,7 @@ const PRODUCT_SKU='FEIMUKO-DENTURES';
 form.addEventListener('focusin',()=>{if(!window.__snapCheckoutTracked){window.__snapCheckoutTracked=true;if(window.snaptr) snaptr('track','START_CHECKOUT');}},{once:true});
 function showStatus(message,isError=false){status.className='status'+(isError?' error':'');status.textContent=message;}
 function normalizeDigits(value){return value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}
-function validKuwaitPhone(value){let p=normalizeDigits(value).replace(/[\\s()-]/g,'');if(p.startsWith('+965'))p=p.slice(4);else if(p.startsWith('965')&&p.length===11)p=p.slice(3);return /^\\d{8}$/.test(p);}
+function validKuwaitPhone(value){let p=normalizeDigits(value).replace(/[\s()-]/g,'');if(p.startsWith('+965'))p=p.slice(4);else if(p.startsWith('965')&&p.length===11)p=p.slice(3);return /^\d{8}$/.test(p);}
 form.addEventListener('submit',async e=>{
  e.preventDefault();
  if(submitButton.disabled)return;
@@ -113,7 +113,7 @@ form.addEventListener('submit',async e=>{
  if(!selected){showStatus('يرجى اختيار الباقة أولاً.',true);return;}
  const quantity=Number(selected.value);
  const price=Number(document.querySelector('.offer input[name="bundle"]:checked').closest('.offer').dataset.price);
- const phone=normalizeDigits(phoneRaw).replace(/[\\s()-]/g,'');
+ const phone=normalizeDigits(phoneRaw).replace(/[\s()-]/g,'');
  const transactionId='FEIMUKO-'+Date.now()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
  const params=new URLSearchParams(location.search);
  const payload={
